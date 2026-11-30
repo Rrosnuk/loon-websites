@@ -13,6 +13,8 @@ ROOT = Path(__file__).parent
 SRC, DIST = ROOT / "src", ROOT / "dist"
 YEAR = "2026"
 EMAIL = "support@loonsoftworks.com"
+# Truffe's privacy policy has its own date (src/truffe/i18n/updated.json, one per language).
+TRUFFE_UPDATED = json.loads((Path(__file__).parent / "src/truffe/i18n/updated.json").read_text()) if (Path(__file__).parent / "src/truffe/i18n/updated.json").exists() else {}
 UPDATED = {"en": "30 October 2026", "fr": "30 octobre 2026", "es": "30 de octubre de 2026", "de": "30. Oktober 2026"}
 
 LANG_NAMES = {"en": "English", "fr": "Français", "es": "Español", "de": "Deutsch"}
@@ -359,7 +361,7 @@ def build_site(site):
     for p in pages: by_id.setdefault(p["id"], {})[p["lang"]] = p["path"]
     for p in pages:
         alts = {} if p["path"] == "/404.html" else by_id[p["id"]]
-        body = p["body"].replace("{{UPDATED}}", UPDATED[p["lang"]]).replace("{{EMAIL}}", EMAIL)
+        body = p["body"].replace("{{UPDATED_TRUFFE}}", TRUFFE_UPDATED.get(p["lang"], UPDATED[p["lang"]])).replace("{{UPDATED}}", UPDATED[p["lang"]]).replace("{{EMAIL}}", EMAIL)
         if p["lang"] != "en":
             body = localize_links(body, p["lang"], by_id)
         if LANG_INFO[p["lang"]].get("rtl"):   # keep the street address in left-to-right order
